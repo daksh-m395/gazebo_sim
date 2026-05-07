@@ -1,0 +1,5 @@
+/home/daksh/gazebo_worlds/build/CMakeFiles/lidar_node.dir
+/home/daksh/gazebo_worlds/build/CMakeFiles/camera_node.dir
+/home/daksh/gazebo_worlds/build/CMakeFiles/camera_aruco_node.dir
+/home/daksh/gazebo_worlds/build/CMakeFiles/edit_cache.dir
+/home/daksh/gazebo_worlds/build/CMakeFiles/rebuild_cache.dir

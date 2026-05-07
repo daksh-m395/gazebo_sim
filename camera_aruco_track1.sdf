@@ -1,0 +1,383 @@
+<?xml version="1.0" ?>
+<sdf version="1.10">
+  <world name="aruco_track_world">
+
+    <!-- ═══════════════════════ PLUGINS ═══════════════════════ -->
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-contact-system"
+            name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- ═══════════════════════ LIGHTING ═══════════════════════ -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.5 0.5 0.5 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- ═══════════════════════ GROUND (white) ═══════════════════════ -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>30 30</size></plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>30 30</size></plane>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!--
+    ═══════════════════════════════════════════════════════════════
+    RED LINE TRACK WITH 3 JUNCTIONS
+
+              (top horizontal)
+         ┌──────────┬──────────┐
+         │       [YELLOW]      │
+         │       junction2     │
+         │          │          │
+    [GREEN]      centre        │
+    junction1       │          │
+         │       [BLUE]        │
+         │       junction3     │
+         └──────────┴──────────┘
+              (bottom horizontal)
+
+    GREEN  sign = Turn Left
+    YELLOW sign = Turn Right
+    BLUE   sign = Stop
+    ═══════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ── OUTER RECTANGLE ── -->
+    <model name="line_bottom">
+      <static>true</static><pose>0 -3 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>8.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>8.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_top">
+      <static>true</static><pose>0 3 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>8.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>8.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_left">
+      <static>true</static><pose>-4 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 6.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 6.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_right">
+      <static>true</static><pose>4 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 6.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 6.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ── CENTRE CROSS LINES ── -->
+    <model name="line_centre_top">
+      <static>true</static><pose>0 1.5 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 3.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 3.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_centre_bottom">
+      <static>true</static><pose>0 -1.5 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 3.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 3.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_mid_left">
+      <static>true</static><pose>-2 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>4.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>4.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_mid_right">
+      <static>true</static><pose>2 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>4.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>4.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ═══════════════════════════════════════════════════════
+         JUNCTION SIGNS — plain coloured boxes (no texture = no crash)
+         GREEN  at (-4, 0)  → Turn Left
+         YELLOW at ( 0, 3)  → Turn Right
+         BLUE   at ( 0,-3)  → Stop
+    ════════════════════════════════════════════════════════ -->
+
+    <!-- Junction 1: GREEN = Turn Left -->
+    <model name="sign_left">
+      <static>true</static>
+      <pose>-4 0 0 0 0 0</pose>
+      <link name="link">
+        <!-- Pole -->
+        <visual name="pole">
+          <pose>0 0 0.3 0 0 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>0.6</length></cylinder></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+        </visual>
+        <!-- GREEN board -->
+        <visual name="board">
+          <pose>0 0 0.65 0 0 0</pose>
+          <geometry><box><size>0.4 0.08 0.35</size></box></geometry>
+          <material><ambient>0 0.8 0 1</ambient><diffuse>0 0.8 0 1</diffuse></material>
+        </visual>
+        <collision name="col">
+          <pose>0 0 0.3 0 0 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>0.6</length></cylinder></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- Junction 2: YELLOW = Turn Right -->
+    <model name="sign_right">
+      <static>true</static>
+      <pose>0 3 0 0 0 0</pose>
+      <link name="link">
+        <visual name="pole">
+          <pose>0 0 0.3 0 0 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>0.6</length></cylinder></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+        </visual>
+        <!-- YELLOW board -->
+        <visual name="board">
+          <pose>0 0 0.65 0 0 0</pose>
+          <geometry><box><size>0.4 0.08 0.35</size></box></geometry>
+          <material><ambient>1 1 0 1</ambient><diffuse>1 1 0 1</diffuse></material>
+        </visual>
+        <collision name="col">
+          <pose>0 0 0.3 0 0 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>0.6</length></cylinder></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- Junction 3: BLUE = Stop -->
+    <model name="sign_stop">
+      <static>true</static>
+      <pose>0 -3 0 0 0 0</pose>
+      <link name="link">
+        <visual name="pole">
+          <pose>0 0 0.3 0 0 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>0.6</length></cylinder></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+        </visual>
+        <!-- BLUE board -->
+        <visual name="board">
+          <pose>0 0 0.65 0 0 0</pose>
+          <geometry><box><size>0.4 0.08 0.35</size></box></geometry>
+          <material><ambient>0 0 1 1</ambient><diffuse>0 0 1 1</diffuse></material>
+        </visual>
+        <collision name="col">
+          <pose>0 0 0.3 0 0 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>0.6</length></cylinder></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- ═══════════════════════════════════════════════════════
+         ROBOT CAR WITH CAMERA
+    ════════════════════════════════════════════════════════ -->
+    <model name="robot_car">
+      <pose>-2 -3 0 0 0 0</pose>
+
+      <plugin filename="gz-sim-diff-drive-system"
+              name="gz::sim::systems::DiffDrive">
+        <left_joint>left_wheel_joint</left_joint>
+        <right_joint>right_wheel_joint</right_joint>
+        <wheel_separation>0.44</wheel_separation>
+        <wheel_radius>0.1</wheel_radius>
+        <odom_publish_frequency>10</odom_publish_frequency>
+        <topic>cmd_vel</topic>
+      </plugin>
+
+      <!-- ── CHASSIS ── -->
+      <link name="chassis">
+        <pose>0 0 0.125 0 0 0</pose>
+        <inertial>
+          <mass>1.5</mass>
+          <inertia>
+            <ixx>0.051</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.051</iyy><iyz>0</iyz><izz>0.079</izz>
+          </inertia>
+        </inertial>
+        <visual name="chassis_visual">
+          <geometry><box><size>0.6 0.4 0.05</size></box></geometry>
+          <material><ambient>0.1 0.1 0.8 1</ambient><diffuse>0.1 0.1 0.8 1</diffuse></material>
+        </visual>
+        <collision name="chassis_collision">
+          <geometry><box><size>0.6 0.4 0.05</size></box></geometry>
+        </collision>
+
+        <!-- Camera box visual -->
+        <visual name="camera_visual">
+          <pose>0.28 0 0.05 0 0 0</pose>
+          <geometry><box><size>0.06 0.06 0.06</size></box></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+        </visual>
+
+        <!-- RGB Camera angled down 20° -->
+        <sensor name="camera" type="camera">
+          <pose>0.28 0 0.1 0 0.349 0</pose>
+          <topic>camera/image</topic>
+          <update_rate>30</update_rate>
+          <camera>
+            <horizontal_fov>1.2</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>RGB_INT8</format>
+            </image>
+            <clip><near>0.05</near><far>20</far></clip>
+          </camera>
+          <always_on>1</always_on>
+          <visualize>true</visualize>
+        </sensor>
+
+      </link>
+
+      <!-- ── LEFT WHEEL ── -->
+      <link name="left_wheel">
+        <pose>0 0.22 0.1 -1.5707963 0 0</pose>
+        <inertial>
+          <mass>0.3</mass>
+          <inertia>
+            <ixx>0.00058</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.00058</iyy><iyz>0</iyz><izz>0.00075</izz>
+          </inertia>
+        </inertial>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+        </visual>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+
+      <!-- ── RIGHT WHEEL ── -->
+      <link name="right_wheel">
+        <pose>0 -0.22 0.1 -1.5707963 0 0</pose>
+        <inertial>
+          <mass>0.3</mass>
+          <inertia>
+            <ixx>0.00058</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.00058</iyy><iyz>0</iyz><izz>0.00075</izz>
+          </inertia>
+        </inertial>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+        </visual>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+
+      <!-- ── CASTER ── -->
+      <link name="caster">
+        <pose>0.25 0 0.05 0 0 0</pose>
+        <inertial>
+          <mass>0.1</mass>
+          <inertia>
+            <ixx>0.00002</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.00002</iyy><iyz>0</iyz><izz>0.00002</izz>
+          </inertia>
+        </inertial>
+        <visual name="visual">
+          <geometry><sphere><radius>0.05</radius></sphere></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient></material>
+        </visual>
+        <collision name="collision">
+          <geometry><sphere><radius>0.05</radius></sphere></geometry>
+          <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+
+      <!-- ── JOINTS ── -->
+      <joint name="left_wheel_joint" type="revolute">
+        <parent>chassis</parent><child>left_wheel</child>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+          <dynamics><damping>0.01</damping></dynamics>
+        </axis>
+      </joint>
+      <joint name="right_wheel_joint" type="revolute">
+        <parent>chassis</parent><child>right_wheel</child>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+          <dynamics><damping>0.01</damping></dynamics>
+        </axis>
+      </joint>
+      <joint name="caster_joint" type="fixed">
+        <parent>chassis</parent><child>caster</child>
+      </joint>
+
+    </model>
+
+  </world>
+</sdf>

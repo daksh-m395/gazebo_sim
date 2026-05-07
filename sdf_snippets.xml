@@ -1,0 +1,125 @@
+<!-- ═══════════════════════════════════════════════════════════════════════
+     TASK 1 – LiDAR SDF SNIPPETS
+     ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- 1. Add this INSIDE the <world> tag (at the top, with other plugins) -->
+<plugin
+    filename="gz-sim-sensors-system"
+    name="gz::sim::systems::Sensors">
+    <render_engine>ogre2</render_engine>
+</plugin>
+
+
+<!-- 2. Add this BEFORE the opening <link name="chassis"> tag -->
+<frame name="lidar_frame" attached_to='chassis'>
+    <pose>0.8 0 0.5 0 0 0</pose>
+</frame>
+
+
+<!-- 3. Add this INSIDE the chassis <link> tag, before its closing </link> -->
+<sensor name='gpu_lidar' type='gpu_lidar'>
+    <pose relative_to='lidar_frame'>0 0 0 0 0 0</pose>
+    <topic>lidar</topic>
+    <update_rate>10</update_rate>
+    <ray>
+        <scan>
+            <horizontal>
+                <samples>640</samples>
+                <resolution>1</resolution>
+                <min_angle>-1.396263</min_angle>
+                <max_angle>1.396263</max_angle>
+            </horizontal>
+            <vertical>
+                <samples>1</samples>
+                <resolution>0.01</resolution>
+                <min_angle>0</min_angle>
+                <max_angle>0</max_angle>
+            </vertical>
+        </scan>
+        <range>
+            <min>0.08</min>
+            <max>10.0</max>
+            <resolution>0.01</resolution>
+        </range>
+    </ray>
+    <always_on>1</always_on>
+    <visualize>true</visualize>
+</sensor>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     TASK 3 – ArUco SIGN MODEL SDF SNIPPET
+     Add one block per marker, giving each a unique model name.
+     Update <albedo_map> path to point to your saved marker PNG.
+     ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- Marker ID 1 example – duplicate and rename for IDs 2, 3, etc. -->
+<model name="aruco_sign_1">
+    <static>true</static>
+    <!-- pose: x y z roll pitch yaw  (adjust x,y to your junction position) -->
+    <pose>3 -2 0.01 0 1.57 0</pose>
+
+    <link name="link">
+
+        <!-- Visual board with ArUco texture -->
+        <visual name="sign_visual">
+            <pose>0 0 0.25 0 0 0</pose>
+            <geometry>
+                <box>
+                    <size>0.005 0.5 0.5</size>
+                </box>
+            </geometry>
+            <material>
+                <ambient>1 1 1 1</ambient>
+                <diffuse>1 1 1 1</diffuse>
+                <pbr>
+                    <metal>
+                        <!-- *** CHANGE THIS PATH to where you saved aruco1.png *** -->
+                        <albedo_map>file:///home/YOUR_USER/gazebo_worlds/aruco1.png</albedo_map>
+                        <roughness>0.5</roughness>
+                        <metalness>0.0</metalness>
+                    </metal>
+                </pbr>
+            </material>
+            <cast_shadows>false</cast_shadows>
+        </visual>
+
+        <collision name="sign_collision">
+            <pose>0 0 0.25 0 0 0</pose>
+            <geometry>
+                <box>
+                    <size>0.01 0.5 0.5</size>
+                </box>
+            </geometry>
+        </collision>
+
+    </link>
+</model>
+
+<!-- Marker ID 2 – place at a different junction -->
+<model name="aruco_sign_2">
+    <static>true</static>
+    <pose>-3 2 0.01 0 1.57 0</pose>
+    <link name="link">
+        <visual name="sign_visual">
+            <pose>0 0 0.25 0 0 0</pose>
+            <geometry><box><size>0.005 0.5 0.5</size></box></geometry>
+            <material>
+                <ambient>1 1 1 1</ambient>
+                <diffuse>1 1 1 1</diffuse>
+                <pbr>
+                    <metal>
+                        <albedo_map>file:///home/YOUR_USER/gazebo_worlds/aruco2.png</albedo_map>
+                        <roughness>0.5</roughness>
+                        <metalness>0.0</metalness>
+                    </metal>
+                </pbr>
+            </material>
+            <cast_shadows>false</cast_shadows>
+        </visual>
+        <collision name="sign_collision">
+            <pose>0 0 0.25 0 0 0</pose>
+            <geometry><box><size>0.01 0.5 0.5</size></box></geometry>
+        </collision>
+    </link>
+</model>

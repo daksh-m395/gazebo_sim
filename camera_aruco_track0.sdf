@@ -1,0 +1,463 @@
+<?xml version="1.0" ?>
+<sdf version="1.10">
+  <world name="aruco_track_world">
+
+    <!-- ═══════════════════════ PLUGINS ═══════════════════════ -->
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-contact-system"
+            name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- ═══════════════════════ LIGHTING ═══════════════════════ -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.5 0.5 0.5 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- ═══════════════════════ GROUND ═══════════════════════ -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>30 30</size></plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>30 30</size></plane>
+          </geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!--
+    ══════════════════════════════════════════════════════════
+    TRACK LAYOUT:
+
+    (-4,3)──[ID1]──(0,3)──[ID2]──(4,3)
+      │               │              │
+    [ID1]           [ID2]          [ID2]
+      │               │              │
+    (-4,0)──────────(0,0)──────────(4,0)
+      │               │              │
+    [ID1]           [ID3]          [ID2]
+      │               │              │
+    (-4,-3)─[ID1]─(0,-3)──[ID3]──(4,-3)
+
+    Tags placed 0.4m BEFORE each corner/junction
+    on the approaching line so camera sees them first.
+
+    ID1 = Turn Left
+    ID2 = Turn Right
+    ID3 = 180° rotation
+    ══════════════════════════════════════════════════════════
+    -->
+
+    <!-- ════════════ OUTER RECTANGLE ════════════ -->
+    <model name="line_bottom">
+      <static>true</static><pose>0 -3 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>8.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>8.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_top">
+      <static>true</static><pose>0 3 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>8.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>8.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_left">
+      <static>true</static><pose>-4 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 6.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 6.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_right">
+      <static>true</static><pose>4 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 6.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 6.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ════════════ CENTRE CROSS ════════════ -->
+    <model name="line_centre_top">
+      <static>true</static><pose>0 1.5 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 3.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 3.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_centre_bottom">
+      <static>true</static><pose>0 -1.5 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 3.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 3.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_mid_left">
+      <static>true</static><pose>-2 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>4.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>4.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="line_mid_right">
+      <static>true</static><pose>2 0 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>4.2 0.2 0.004</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>4.2 0.2 0.004</size></box></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!--
+    ══════════════════════════════════════════════════════════
+    ARUCO TAGS — flat on ground, z=0.006 (above red line)
+    Size 0.4x0.4m
+
+    CORNERS (4):
+      top-left     (-4, 3)  → robot on top horizontal going left  → ID1 LEFT
+      top-right    ( 4, 3)  → robot on right vertical going up    → ID2 RIGHT
+      bottom-right ( 4,-3)  → robot on bottom horizontal going right→ ID2 RIGHT
+      bottom-left  (-4,-3)  → robot on left vertical going down   → ID1 LEFT
+
+    JUNCTIONS (3):
+      left-mid     (-4, 0)  → robot on mid horizontal going left  → ID1 LEFT
+      top-centre   ( 0, 3)  → robot on centre vertical going up   → ID2 RIGHT
+      bot-centre   ( 0,-3)  → robot on centre vertical going down → ID3 180°
+
+    Tags placed 0.4m BEFORE the corner/junction on the
+    incoming line so the camera detects them in advance.
+    ══════════════════════════════════════════════════════════
+    -->
+
+    <!-- CORNER: top-left (-4,3) → ID1 LEFT
+         Robot approaches on top horizontal from right (+X→-X)
+         Tag at (-3.6, 3) -->
+    <model name="tag_corner_tl">
+      <static>true</static><pose>-3.6 3 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>file:///home/daksh/gazebo_worlds/aruco1.png</albedo_map>
+              <roughness>1.0</roughness><metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <collision name="c"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- CORNER: top-right (4,3) → ID2 RIGHT
+         Robot approaches on right vertical from below (+Y)
+         Tag at (4, 2.6) -->
+    <model name="tag_corner_tr">
+      <static>true</static><pose>4 2.6 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>file:///home/daksh/gazebo_worlds/aruco2.png</albedo_map>
+              <roughness>1.0</roughness><metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <collision name="c"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- CORNER: bottom-right (4,-3) → ID2 RIGHT
+         Robot approaches on bottom horizontal from left (-X→+X)
+         Tag at (3.6, -3) -->
+    <model name="tag_corner_br">
+      <static>true</static><pose>3.6 -3 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>file:///home/daksh/gazebo_worlds/aruco2.png</albedo_map>
+              <roughness>1.0</roughness><metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <collision name="c"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- CORNER: bottom-left (-4,-3) → ID1 LEFT
+         Robot approaches on left vertical from above (-Y)
+         Tag at (-4, -2.6) -->
+    <model name="tag_corner_bl">
+      <static>true</static><pose>-4 -2.6 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>file:///home/daksh/gazebo_worlds/aruco1.png</albedo_map>
+              <roughness>1.0</roughness><metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <collision name="c"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- JUNCTION: left-mid (-4,0) → ID1 LEFT
+         Robot on mid horizontal going left
+         Tag at (-3.6, 0) -->
+    <model name="tag_junc_left">
+      <static>true</static><pose>-3.6 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>file:///home/daksh/gazebo_worlds/aruco1.png</albedo_map>
+              <roughness>1.0</roughness><metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <collision name="c"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- JUNCTION: top-centre (0,3) → ID2 RIGHT
+         Robot on centre vertical going up
+         Tag at (0, 2.6) -->
+    <model name="tag_junc_top">
+      <static>true</static><pose>0 2.6 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>file:///home/daksh/gazebo_worlds/aruco2.png</albedo_map>
+              <roughness>1.0</roughness><metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <collision name="c"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- JUNCTION: bottom-centre (0,-3) → ID3 180°
+         Robot on centre vertical going down
+         Tag at (0, -2.6) -->
+    <model name="tag_junc_bot">
+      <static>true</static><pose>0 -2.6 0 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>file:///home/daksh/gazebo_worlds/aruco3.png</albedo_map>
+              <roughness>1.0</roughness><metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <collision name="c"><pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.4 0.4 0.001</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- ══════════════════════════════════════════════════════
+         ROBOT CAR
+    ══════════════════════════════════════════════════════ -->
+    <model name="robot_car">
+      <pose>-2 -3 0 0 0 0</pose>
+
+      <plugin filename="gz-sim-diff-drive-system"
+              name="gz::sim::systems::DiffDrive">
+        <left_joint>left_wheel_joint</left_joint>
+        <right_joint>right_wheel_joint</right_joint>
+        <wheel_separation>0.44</wheel_separation>
+        <wheel_radius>0.1</wheel_radius>
+        <odom_publish_frequency>10</odom_publish_frequency>
+        <topic>cmd_vel</topic>
+      </plugin>
+
+      <link name="chassis">
+        <pose>0 0 0.125 0 0 0</pose>
+        <inertial>
+          <mass>1.5</mass>
+          <inertia>
+            <ixx>0.051</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.051</iyy><iyz>0</iyz><izz>0.079</izz>
+          </inertia>
+        </inertial>
+        <visual name="chassis_visual">
+          <geometry><box><size>0.6 0.4 0.05</size></box></geometry>
+          <material><ambient>0.1 0.1 0.8 1</ambient><diffuse>0.1 0.1 0.8 1</diffuse></material>
+        </visual>
+        <collision name="chassis_collision">
+          <geometry><box><size>0.6 0.4 0.05</size></box></geometry>
+        </collision>
+
+        <visual name="camera_visual">
+          <pose>0.28 0 0.05 0 0 0</pose>
+          <geometry><box><size>0.06 0.06 0.06</size></box></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient></material>
+        </visual>
+
+        <!--
+          Camera at 30° down — good balance:
+          - Sees red line on ground ahead for line following
+          - Sees flat ArUco tags as robot approaches them
+          pitch = 0.524 rad = 30°
+        -->
+        <sensor name="camera" type="camera">
+          <pose>0.25 0 0.1 0 0.524 0</pose>
+          <topic>camera/image</topic>
+          <update_rate>30</update_rate>
+          <camera>
+            <horizontal_fov>1.2</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>RGB_INT8</format>
+            </image>
+            <clip><near>0.05</near><far>15</far></clip>
+          </camera>
+          <always_on>1</always_on>
+          <visualize>true</visualize>
+        </sensor>
+
+      </link>
+
+      <link name="left_wheel">
+        <pose>0 0.22 0.1 -1.5707963 0 0</pose>
+        <inertial><mass>0.3</mass>
+          <inertia><ixx>0.00058</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.00058</iyy><iyz>0</iyz><izz>0.00075</izz></inertia>
+        </inertial>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+        </visual>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+
+      <link name="right_wheel">
+        <pose>0 -0.22 0.1 -1.5707963 0 0</pose>
+        <inertial><mass>0.3</mass>
+          <inertia><ixx>0.00058</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.00058</iyy><iyz>0</iyz><izz>0.00075</izz></inertia>
+        </inertial>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+        </visual>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.1</radius><length>0.04</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+
+      <link name="caster">
+        <pose>0.25 0 0.05 0 0 0</pose>
+        <inertial><mass>0.1</mass>
+          <inertia><ixx>0.00002</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.00002</iyy><iyz>0</iyz><izz>0.00002</izz></inertia>
+        </inertial>
+        <visual name="visual">
+          <geometry><sphere><radius>0.05</radius></sphere></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient></material>
+        </visual>
+        <collision name="collision">
+          <geometry><sphere><radius>0.05</radius></sphere></geometry>
+          <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+
+      <joint name="left_wheel_joint" type="revolute">
+        <parent>chassis</parent><child>left_wheel</child>
+        <axis><xyz>0 0 1</xyz>
+          <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+          <dynamics><damping>0.01</damping></dynamics>
+        </axis>
+      </joint>
+      <joint name="right_wheel_joint" type="revolute">
+        <parent>chassis</parent><child>right_wheel</child>
+        <axis><xyz>0 0 1</xyz>
+          <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+          <dynamics><damping>0.01</damping></dynamics>
+        </axis>
+      </joint>
+      <joint name="caster_joint" type="fixed">
+        <parent>chassis</parent><child>caster</child>
+      </joint>
+
+    </model>
+
+  </world>
+</sdf>
